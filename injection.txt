@@ -1,0 +1,57 @@
+      case 'executive':
+      case 'creative':
+      case 'startup':
+      case 'academic':
+      case 'elegant':
+      case 'corporate':
+      case 'bold':
+      case 'hybrid':
+        return (
+          <div className=bg-white min-h-full style={{ padding: 'var(--r-page-margin)', ...getTextureStyle() }}>
+            <header className=mb-8 text-center>
+              <h1 className=text-4xl font-black mb-1 style={{ color: 'var(--r-accent)' }}>{personal.fullName}</h1>
+              <div className=text-xl font-bold opacity-80>{personal.jobTitle}</div>
+              <div className=flex flex-wrap justify-center gap-3 mt-3 text-sm opacity-70>
+                {personal.email && <span>{personal.email}</span>}
+                {personal.phone && <span>{personal.phone}</span>}
+                {personal.location && <span>{personal.location}</span>}
+              </div>
+            </header>
+            {personal.summary && (
+              <section className=mb-6>
+                <h2 className=text-xl font-bold border-b-2 mb-2 pb-1 style={{ borderColor: 'var(--r-accent)' }}>Summary</h2>
+                <div className=text-sm>{renderText(personal.summary)}</div>
+              </section>
+            )}
+            {experience.length > 0 && (
+              <section className=mb-6>
+                <h2 className=text-xl font-bold border-b-2 mb-2 pb-1 style={{ borderColor: 'var(--r-accent)' }}>Experience</h2>
+                {experience.map(exp => (
+                  <div key={exp.id} className=mb-4 style={pbStyle(exp)}>
+                    <div className=flex justify-between font-bold>
+                      <span>{exp.title}</span>
+                      <span>{exp.startDate} - {exp.endDate}</span>
+                    </div>
+                    <div className=italic mb-1>{exp.company}</div>
+                    <div className=text-sm>{renderText(exp.description)}</div>
+                  </div>
+                ))}
+              </section>
+            )}
+            {education.length > 0 && (
+              <section className=mb-6>
+                <h2 className=text-xl font-bold border-b-2 mb-2 pb-1 style={{ borderColor: 'var(--r-accent)' }}>Education</h2>
+                {education.map(edu => (
+                  <div key={edu.id} className=mb-3 style={pbStyle(edu)}>
+                    <div className=flex justify-between font-bold>
+                      <span>{edu.school}</span>
+                      <span>{edu.dates}</span>
+                    </div>
+                    <div>{edu.degree}</div>
+                  </div>
+                ))}
+              </section>
+            )}
+            {renderCustomSections()}
+          </div>
+        );

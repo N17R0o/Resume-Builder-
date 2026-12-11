@@ -1,0 +1,191 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Roboto:wght@300;400;500;700&family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-800 font-sans antialiased overflow-hidden;
+  }
+}
+
+@layer components {
+  /* Crisp, clean Light Theme SaaS components */
+  
+  .editor-sidebar {
+    @apply w-20 bg-white border-r border-gray-200 flex flex-col items-center py-6 gap-3 z-20 overflow-y-auto shadow-sm;
+  }
+  
+  .editor-panel {
+    @apply flex-1 flex flex-col z-10 bg-white;
+  }
+  
+  .editor-header {
+    @apply p-6 border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 z-20;
+  }
+
+  .editor-content {
+    @apply flex-1 overflow-y-auto p-8 bg-gray-50/50;
+  }
+
+  .card {
+    @apply bg-white p-6 rounded-xl border border-gray-200 shadow-sm transition-shadow hover:shadow-md;
+  }
+
+  /* Form Elements */
+  .label-text {
+    @apply block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5;
+  }
+
+  .input-field {
+    @apply w-full bg-gray-50 border border-gray-200 text-gray-800 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition-all placeholder:text-gray-400;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-all;
+  }
+  
+  .btn-primary {
+    @apply bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-500/20 active:scale-95;
+  }
+
+  .btn-secondary {
+    @apply bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 active:scale-95;
+  }
+  
+  .btn-ghost {
+    @apply bg-transparent text-gray-500 hover:text-gray-800 hover:bg-gray-100;
+  }
+
+  .preview-panel {
+    @apply flex-1 flex justify-center items-start p-10 overflow-y-auto bg-gray-100;
+  }
+
+  .resume-paper {
+    @apply bg-white shadow-2xl transition-all duration-300;
+  }
+  
+  /* Rich Text Toolbar styling */
+  .rt-toolbar {
+    @apply flex gap-1 mb-1 bg-gray-100 p-1 rounded-t-lg border border-b-0 border-gray-200;
+  }
+  .rt-btn {
+    @apply p-1.5 rounded text-gray-500 hover:bg-white hover:text-gray-800 hover:shadow-sm transition-all;
+  }
+}
+
+/* Hide print artifacts */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .preview-panel {
+    padding: 0 !important;
+    background: white !important;
+    overflow: visible !important;
+    display: block !important;
+  }
+  .resume-paper {
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+  @page {
+    margin: 0;
+  }
+}
+
+/* Quill Content Styling Overrides for Resume Preview */
+.resume-quill-content.ql-editor {
+  padding: 0 !important;
+  height: auto !important;
+  min-height: auto !important;
+  overflow-y: visible !important;
+  font-family: inherit !important;
+  line-height: inherit !important;
+  font-size: inherit !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Ensure bullet points and numbers are visible and indented */
+.resume-quill-content.ql-editor ul,
+.resume-quill-content.ql-editor ol {
+  padding-left: 1.5em !important;
+}
+
+.resume-quill-content.ql-editor li {
+  padding-left: 0 !important;
+  margin-bottom: 0.25em !important;
+}
+
+.resume-quill-content.ql-editor p {
+  margin-bottom: 0.5em !important;
+}
+
+.resume-quill-content.ql-editor p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.resume-quill-content.ql-editor strong {
+  font-weight: bold !important;
+}
+
+.resume-quill-content.ql-editor em {
+  font-style: italic !important;
+}
+
+.resume-quill-content.ql-editor u {
+  text-decoration: underline !important;
+}
+
+.resume-quill-content.ql-editor s {
+  text-decoration: line-through !important;
+}
+
+.resume-quill-content.ql-editor a {
+  text-decoration: underline !important;
+  color: inherit !important;
+}
+
+/* Quill formatting classes restored */
+.resume-quill-content.ql-editor .ql-align-center { text-align: center !important; }
+.resume-quill-content.ql-editor .ql-align-right { text-align: right !important; }
+.resume-quill-content.ql-editor .ql-align-justify { text-align: justify !important; }
+
+.resume-quill-content.ql-editor .ql-indent-1 { padding-left: 1.5em !important; }
+.resume-quill-content.ql-editor .ql-indent-2 { padding-left: 3em !important; }
+.resume-quill-content.ql-editor .ql-indent-3 { padding-left: 4.5em !important; }
+.resume-quill-content.ql-editor .ql-indent-4 { padding-left: 6em !important; }
+.resume-quill-content.ql-editor .ql-indent-5 { padding-left: 7.5em !important; }
+.resume-quill-content.ql-editor .ql-indent-6 { padding-left: 9em !important; }
+.resume-quill-content.ql-editor .ql-indent-7 { padding-left: 10.5em !important; }
+.resume-quill-content.ql-editor .ql-indent-8 { padding-left: 12em !important; }
+
+.resume-quill-content.ql-editor li.ql-indent-1 { padding-left: 3em !important; }
+.resume-quill-content.ql-editor li.ql-indent-2 { padding-left: 4.5em !important; }
+.resume-quill-content.ql-editor li.ql-indent-3 { padding-left: 6em !important; }
+.resume-quill-content.ql-editor li.ql-indent-4 { padding-left: 7.5em !important; }
+.resume-quill-content.ql-editor li.ql-indent-5 { padding-left: 9em !important; }
+
+.resume-quill-content.ql-editor .ql-size-small { font-size: 0.75em !important; }
+.resume-quill-content.ql-editor .ql-size-large { font-size: 1.5em !important; }
+.resume-quill-content.ql-editor .ql-size-huge { font-size: 2.5em !important; }
+
+.resume-quill-content.ql-editor .ql-font-serif { font-family: Georgia, serif !important; }
+.resume-quill-content.ql-editor .ql-font-monospace { font-family: Monaco, Consolas, monospace !important; }
+/* 
+  Fixes Tailwind sizing classes breaking when baseFontSize scales.
+  By calculating using var(--r-font-size) instead of em, we avoid compounding nested scaling.
+*/
+.resume-paper .text-xs { font-size: calc(var(--r-font-size) * 0.75) !important; line-height: 1.333em !important; }
+.resume-paper .text-sm { font-size: calc(var(--r-font-size) * 0.875) !important; line-height: 1.428em !important; }
+.resume-paper .text-base { font-size: calc(var(--r-font-size) * 1) !important; line-height: 1.5em !important; }
+.resume-paper .text-lg { font-size: calc(var(--r-font-size) * 1.125) !important; line-height: 1.555em !important; }
+.resume-paper .text-xl { font-size: calc(var(--r-font-size) * 1.25) !important; line-height: 1.4em !important; }
+.resume-paper .text-2xl { font-size: calc(var(--r-font-size) * 1.5) !important; line-height: 1.333em !important; }
+.resume-paper .text-3xl { font-size: calc(var(--r-font-size) * 1.875) !important; line-height: 1.2em !important; }
+.resume-paper .text-4xl { font-size: calc(var(--r-font-size) * 2.25) !important; line-height: 1.111em !important; }
+.resume-paper .text-5xl { font-size: calc(var(--r-font-size) * 3) !important; line-height: 1em !important; }
+.resume-paper .text-6xl { font-size: calc(var(--r-font-size) * 3.75) !important; line-height: 1em !important; }
