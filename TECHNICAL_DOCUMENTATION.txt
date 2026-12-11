@@ -1,0 +1,451 @@
+RESUME BUILDER - TECHNICAL DOCUMENTATION
+========================================
+
+1. PROJECT SUMMARY
+------------------
+
+Resume Builder is a client-side single-page application for creating and
+previewing resumes. It combines a structured editor with a live, printable
+resume preview. Resume content and design preferences are stored in the
+browser, with optional JSON backup/restore, Gemini-powered writing
+suggestions, and direct save/load integration with a user-configured
+Firebase Firestore project.
+
+There is no application server in this repository. The browser communicates
+directly with the Gemini Generative Language API and, when configured, with
+Firestore.
+
+
+2. TECHNOLOGY STACK
+-------------------
+
+- React 19 and React DOM: component rendering and application state.
+- Vite 8: local development server and production bundling.
+- Tailwind CSS 3: utility styling; additional shared CSS is in src/index.css.
+- Framer Motion: transitions, draggable/reorderable resume items, and modal
+  animations.
+- React Quill: rich-text editing for summaries and item descriptions.
+- Lucide React: interface icons.
+- Firebase JS SDK (Firebase 12): Firestore initialization and document access.
+- @google/genai: used by the standalone test-api.js script. The in-app
+  suggestion requests currently use fetch directly.
+- Oxlint: project lint command.
+
+The project uses JavaScript and JSX with ES modules. No TypeScript compiler,
+test runner, server-side API, or automated test script is defined in
+package.json.
+
+
+3. SOURCE LAYOUT
+----------------
+
+index.html
+  Vite HTML entry point. Defines the #root element, document title, viewport,
+  and public favicon.
+
+src/main.jsx
+  Mounts the React application into #root under React StrictMode and imports
+  the global stylesheet.
+
+src/App.jsx
+  Owns the default resume data and design settings, initializes and persists
+  application state, performs reset and print actions, and composes Editor
+  and Preview.
+
+src/components/Editor.jsx
+  Main editing interface. Contains section forms, editing handlers, design
+  controls, JSON import/export, Gemini suggestion flows, and cloud-save UI.
+
+src/components/Preview.jsx
+  Renders the resume paper, applies design variables and section visibility,
+  selects a visual template, and exposes the browser print action.
+
+src/FirebaseManager.js
+  Firebase initialization plus Firestore document save/load functions.
+  Imported dynamically by the editor only when a cloud action is selected.
+
+src/index.css
+  Tailwind directives, shared editor controls, Quill output styling, and
+  print-specific rules.
+
+src/App.css
+  Additional application-level styling.
+
+src/assets/
+  Bundled images and starter assets.
+
+public/
+  Static assets served from the web root.
+
+vite.config.js
+  Enables the Vite React plugin.
+
+tailwind.config.js
+  Defines source scanning paths and project color/animation extensions.
+
+test-api.js
+  A standalone Gemini API connectivity test. It reads its key from the
+  VITE_GEMINI_API_KEY process environment variable.
+
+dist/
+  Generated production build output. It is not source and is ignored by Git.
+
+
+4. LOCAL DEVELOPMENT AND BUILD
+------------------------------
+
+Install dependencies from the lock file:
+
+  npm ci
+
+Start the Vite development server:
+
+  npm run dev
+
+Create a production build:
+
+  npm run build
+
+Run Oxlint:
+
+  npm run lint
+
+Serve the already-created production build locally:
+
+  npm run preview
+
+The production bundle is written to dist/. The build command validates and
+bundles the application; it does not deploy or publish it.
+
+To provide an optional Gemini key to Vite, create a local .env file in the
+project root with:
+
+  VITE_GEMINI_API_KEY=your-key
+
+Vite exposes VITE_-prefixed variables in browser code. Therefore this value
+must not be treated as a server-side secret. Restrict the key in the provider
+console and avoid committing .env files. The repository .gitignore excludes
+.env* while allowing a future .env.example template.
+
+The standalone API test can be run with a Node.js version that supports
+--env-file:
+
+  node --env-file=.env test-api.js
+
+Alternatively, set VITE_GEMINI_API_KEY in the process environment before
+running test-api.js. The test makes a real external API request and may incur
+provider usage.
+
+
+5. APPLICATION ARCHITECTURE AND DATA FLOW
+-----------------------------------------
+
+The application is a single React tree:
+
+  main.jsx -> App -> Editor
+                   -> Preview
+
+App owns two primary state objects:
+
+  data    Resume content and section visibility.
+  design  Template, typography, color, spacing, and paper configuration.
+
+Editor receives those values and their React state setters as props. Editing
+an input calls a handler that creates updated objects/arrays rather than
+mutating the previous state. Preview receives the same current values and
+renders them immediately, so changes are reflected live.
+
+React effects in App serialize data and design to localStorage whenever the
+corresponding state changes. There is no separate backend persistence layer
+for ordinary local editing.
+
+
+6. RESUME DATA MODEL
+--------------------
+
+The default resume data in src/App.jsx is the canonical example of the shape
+expected by the editor and preview. It contains:
+
+personal
+  Object with fullName, jobTitle, email, phone, location, website, github,
+  linkedin, and summary. summary is rich-text HTML.
+
+experience[]
+  Objects with id, title, company, startDate, endDate, description, and
+  optional pageBreak. description is rich-text HTML.
+
+education[]
+  Objects with id, degree, school, dates, and optional pageBreak.
+
+projects[]
+  Objects with id, name, techStack, link, date, and description. Description
+  is rich-text HTML.
+
+certifications[]
+  Objects with id, title, issuer, date, and credentialId.
+
+languages[]
+  Objects with id, language, and proficiency.
+
+skills
+  Legacy plain-text, comma-separated skills field.
+
+categorizedSkills[]
+  Objects with id, category, and items. items is entered as text.
+
+customSections[]
+  Objects with id, title, and items[]. Each item has id, title, subtitle,
+  date, description, and optional pageBreak.
+
+photoUrl
+  Null or a data URL created from the uploaded image.
+
+sectionVisibility
+  Visibility flags for standard sections and a custom map keyed by custom
+  section id. Preview uses these flags to filter the applicable sections
+  before rendering.
+
+The design object currently contains:
+
+  template             One of the supported template identifiers.
+  colorAccent          Main accent color.
+  colorText            Main text color.
+  fontFamily           Selected font family.
+  spacing              Section spacing CSS value.
+  paperSize            "a4" or "letter".
+  photoShape           "circle", "rounded", or "square".
+  baseFontSize         Base resume font size in pixels.
+  headerAlignment      "left", "center", or "right".
+  lineHeight           Resume line-height multiplier.
+  pageMargin           Page content margin CSS value.
+  backgroundTexture    "none", "grid", "dots", or "blueprint".
+  sectionTitleSize     Section heading size.
+  sectionTitleColor    Optional section heading color.
+  itemTitleSize        Resume item heading size.
+  itemTitleColor       Optional resume item heading color.
+
+When adding or changing fields, update the default state, editor controls,
+preview rendering, and import/export expectations together. The JSON backup
+format wraps both objects as { "data": ..., "design": ... }.
+
+
+7. EDITOR FEATURES AND STATE OPERATIONS
+---------------------------------------
+
+The editor sidebar contains standard sections for personal information,
+experience, education, projects, certifications, languages, and skills. It
+also provides dynamically created custom sections, design controls, AI
+settings, and cloud settings.
+
+List editing
+  Experience, education, languages, and custom-section items use Framer
+  Motion Reorder groups. Add/remove/update handlers maintain the matching
+  array in data. Projects, certifications, and categorized skills have
+  dedicated add/update/remove operations.
+
+Visibility
+  Section visibility is stored in data.sectionVisibility. The editor exposes
+  toggles for standard section tabs and custom sections. The preview filters
+  sections using those values.
+
+Custom sections
+  A custom section has a generated id, a title, and an item array. Each item
+  can contain a title, subtitle, date, rich-text description, and page-break
+  flag. The section can be hidden or removed.
+
+Rich text
+  React Quill is used for summaries and descriptions. The configured toolbar
+  provides text formatting, lists, alignment, links, and related controls.
+
+Profile photo
+  The selected image is read by FileReader and stored as a data URL in
+  data.photoUrl. This lets the preview and JSON/cloud backups carry the image
+  with the resume, but can substantially increase localStorage and Firestore
+  document size.
+
+JSON backup
+  Export creates a downloadable resume-backup.json containing data and
+  design. Import parses a selected JSON file and replaces both states when
+  both properties are present. Invalid files are rejected with a browser
+  alert.
+
+Reset
+  Reset asks for confirmation, then restores the default demo data and
+  default design. The persistence effects subsequently write those values
+  to localStorage.
+
+
+8. LOCAL STORAGE AND DATA MIGRATION
+-----------------------------------
+
+The application uses these browser localStorage keys:
+
+  resume-builder-data-v8
+    Serialized resume data.
+
+  resume-builder-design-v8
+    Serialized design configuration.
+
+  gemini-api-key
+    Gemini key entered through the AI settings UI.
+
+  resume-builder-firebase-config
+    Firebase web configuration entered through the cloud settings UI.
+
+  resume-builder-cloud-id
+    Firestore document id entered through the cloud settings UI.
+
+On startup, App first loads resume-builder-data-v8. If it is absent, it
+checks resume-builder-data-v7 and merges that value with current defaults,
+including fallback values for personal information, categorized skills,
+and certifications. The loaded v7 data is then stored as v8 by the normal
+state persistence effect.
+
+Design is loaded from resume-builder-design-v8. Older v7 design is
+deliberately not reused; the current default design is selected instead.
+
+The JSON.parse calls used during initial localStorage loading are not wrapped
+in recovery logic. Malformed stored JSON can therefore prevent normal
+startup; users can clear the relevant localStorage keys to recover. Keep
+future schema changes backward-compatible or add an explicit migration
+before changing these versioned keys.
+
+
+9. RESUME PREVIEW, TEMPLATES, AND PRINTING
+------------------------------------------
+
+Preview computes CSS custom properties from the design object and applies
+them to the resume paper. Paper width and minimum height are configured for
+A4 (210 mm by 297 mm) or US Letter (8.5 by 11 inches). The design controls
+include font, colors, header alignment, spacing, page margin, texture, base
+font size, line height, and heading styles.
+
+The supported template identifiers are:
+
+  minimal, classic, modern, developer, executive, creative, startup,
+  academic, elegant, corporate, bold, hybrid
+
+Each template has its own layout and visual treatment. Shared preview logic
+handles personal contact fields, rich-text sections, categorized or legacy
+skills, section visibility, custom sections, and per-item page-break styling
+where used by that template.
+
+The Export PDF button invokes window.print(). This is browser print-to-PDF,
+not a server-side PDF generator. Print CSS hides elements marked no-print,
+removes preview padding and shadows, and sets the @page margin to zero.
+Users should select a PDF printer and verify browser print margins, scaling,
+and background-graphics settings for their preferred result.
+
+
+10. GEMINI INTEGRATION
+----------------------
+
+The AI settings tab accepts a Gemini API key. The key is initially read from
+the gemini-api-key localStorage value, then from VITE_GEMINI_API_KEY, and is
+stored in localStorage when changed in the UI.
+
+The implemented suggestion handler sends a POST request from the browser to:
+
+  https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+
+The key is supplied as a query parameter. Requests ask for three options
+separated by "|||". The response parser splits on that delimiter and shows
+the resulting options in a modal. Selecting an option replaces the summary
+or appends text to a supported experience/custom-item description.
+
+The prompt includes resume context such as job title and skills for summary
+generation, job title and company for experience, or section/item titles for
+custom-section suggestions. Resume content sent to a third-party AI service
+should be treated as external data transfer; do not send information without
+the resume owner's consent.
+
+Security and operational notes:
+
+- Anything in a VITE_ variable or browser localStorage is accessible to the
+  browser user and must not be considered a server-side secret.
+- Restrict API keys to the required API and usage limits in the provider
+  console. Rotate keys that have been committed or otherwise exposed.
+- The project has no backend proxy or server-side key vault.
+- The project has a project-suggestion button, but the current suggestion
+  handler does not construct a project-specific prompt.
+- An AI autocomplete helper is present in Editor.jsx but is not mounted in
+  the editor UI; it should not be treated as an active feature.
+- The languages editor and visibility flag are present, but the current
+  preview templates do not render language entries.
+
+
+11. FIREBASE / FIRESTORE INTEGRATION
+------------------------------------
+
+Cloud saving is optional and configured by the user in the Cloud Save tab.
+The user enters a Firebase web-app configuration JSON object and a document
+id. Both settings are kept in localStorage.
+
+Editor dynamically imports FirebaseManager.js when saving or loading.
+initFirebase parses the configuration, requires apiKey and projectId, then
+initializes the Firebase app and Firestore client.
+
+Documents are stored in the "resumes" collection using the entered document
+id. The save operation writes:
+
+  {
+    "data": {
+      "data": <resume data>,
+      "design": <design configuration>
+    },
+    "updatedAt": <ISO timestamp>
+  }
+
+The load operation retrieves the document and restores its nested data and
+design properties. Missing documents are reported in the UI. Firebase
+initialization and Firestore errors are logged by FirebaseManager and shown
+as status text by the editor.
+
+The client contains no authentication or authorization workflow. Firestore
+security rules are the actual access boundary. Do not rely on an obscure
+document id or permissive test-mode rules to protect personal resume data.
+Configure restrictive production rules and appropriate authentication
+before using this integration with real users. Firebase web configuration
+is stored in the browser and is not a substitute for Firestore security
+rules.
+
+
+12. SECURITY, PRIVACY, AND DATA LIMITATIONS
+-------------------------------------------
+
+- Resume content is personal data. Local resume and design data remain in
+  browser localStorage unless the user exports it, invokes Gemini features,
+  or uses Firestore cloud save.
+- Gemini requests send relevant profile fields to Google's API.
+- Firestore save/load sends the resume and design directly from the browser
+  to the configured Firebase project.
+- Rich-text values are stored as HTML and Preview renders them with
+  dangerouslySetInnerHTML. Treat imported JSON and cloud documents as
+  untrusted unless their HTML has been sanitized.
+- LocalStorage and Firestore have size limits. Large uploaded photos stored
+  as data URLs can exceed those limits.
+- No server-side validation, account system, encryption layer, or automated
+  data-retention policy is implemented in this repository.
+- Do not commit .env files, private credentials, user resume backups, or
+  Firebase service-account credentials. The application only needs the
+  Firebase web configuration for its current direct-client integration.
+
+
+13. MAINTENANCE NOTES
+---------------------
+
+- App.jsx owns defaults, persistence keys, migration behavior, and the
+  top-level state contract.
+- Editor.jsx owns mutations and editor workflows. Keep its update handlers
+  immutable and keep imported/exported object shapes aligned.
+- Preview.jsx is the source of truth for how a field appears in each
+  template. Updating the data model alone does not guarantee that a field
+  will be visible in the printed resume.
+- FirebaseManager.js is intentionally separate from UI rendering and loaded
+  only when cloud features are used.
+- index.css contains print rules and shared Quill output overrides; verify
+  both on-screen and print output when changing resume styles.
+- package-lock.json should remain in sync with package.json when dependencies
+  are changed.
+- npm run build currently succeeds. npm run lint reports existing unused
+  imports, variables, and parameters; those warnings are not build failures.
